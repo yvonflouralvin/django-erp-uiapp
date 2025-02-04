@@ -1,0 +1,50 @@
+import AppMenu from '@/components/dashboard/AppMenu';
+import Dashboard from '@/components/dashboard/Dashboard';
+import api from '@/lib/network/api';
+import { AppConfig, PageProps } from '@/lib/shared/types/config';
+import { TenantApplication } from '@/lib/shared/types/tenant';
+import { cookies } from 'next/headers';
+import React from 'react';
+import {redirect} from 'next/navigation'
+import { User } from '@/lib/shared/types';
+import { Mail, Phone } from 'lucide-react';
+import TestWebSocket from '@/components/dashboard/TestWebSocket';
+
+export default async function Page(props: PageProps) {
+    try {
+        const applications: TenantApplication[] = (await api(cookies()).post("/graphql/tenant_application/get", {
+            condition: "statut = %s",
+            params: [true]
+        })).data.datas;
+
+        const user: User = (await api(cookies()).get('/auth/details/?permissions=true')).data
+
+        return <Dashboard {...props} applications={applications} user={user}>
+            <div className='bg-white rounded shadow p-[20px]'>
+                <div>
+                    <h1 className='font-semibold text-[18px]'>Wellcome {user.name} {user.first_name}!</h1>
+                    <p className="text-gray-400 text-[14px] flex items-center gap-[12px]"> <Mail size={"14px"} /> {user.email}</p>
+                    <p className="text-gray-400 text-[14px] flex items-center gap-[12px]"> <Phone size={"14px"} /> {user.phone}</p>
+                </div>
+                {/* <TestWebSocket /> */}
+            </div>
+            {
+                applications.map(async (addon, index) => {
+                    const addon_index: AppConfig = (await import(`/addons/${addon.id}/ui/`)).default;
+                    if (addon_index.dashboardWidget !== undefined) {
+                        return await addon_index.dashboardWidget(props);
+                    }
+                    return <></>
+                })
+            }
+        </Dashboard>
+    } catch (e) {
+        return redirect("/login");
+        // return <div>
+        //     <p>Error</p>
+        // </div>
+    }
+
+}
+
+// export default Page;
