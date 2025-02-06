@@ -1,16 +1,14 @@
-import AppMenu from '@/components/dashboard/AppMenu';
 import Dashboard from '@/components/dashboard/Dashboard';
 import api from '@/lib/network/api';
-import { AppConfig, PageProps } from '@/lib/shared/types/config';
+import { AppConfig } from '@/lib/shared/types/config';
 import { TenantApplication } from '@/lib/shared/types/tenant';
 import { cookies } from 'next/headers';
 import React from 'react';
 import {redirect} from 'next/navigation'
 import { User } from '@/lib/shared/types';
-import { Mail, Phone } from 'lucide-react';
-import TestWebSocket from '@/components/dashboard/TestWebSocket';
+import { Mail, Phone } from 'lucide-react'; 
 
-export default async function Page(props: PageProps) {
+export default async function Page(props: any) {
     try {
         const applications: TenantApplication[] = (await api(cookies()).post("/graphql/tenant_application/get", {
             condition: "statut = %s",

@@ -1,12 +1,18 @@
 import AppMenu from "@/components/dashboard/AppMenu"
 import GoHomeBtn from "@/components/settings/GoHomeBtn"
 import SettingMenuItem from "@/components/settings/SettingMenuItem"
+import api from "@/lib/network/api"
+import { User } from "@/lib/shared/types"
 import { Users2Icon } from "lucide-react"
+import { cookies } from "next/headers"
 
 interface LayoutProps {
     children: React.ReactNode
 }
-export default function Layout(props: LayoutProps) {
+export default async function Layout(props: LayoutProps) {
+
+    const user: User = (await api(cookies()).get('/auth/details/?permissions=true')).data
+
     return <div className="p-[20px] h-screen w-screen flex flex-col">
         <div>
             <GoHomeBtn />
@@ -14,11 +20,11 @@ export default function Layout(props: LayoutProps) {
         </div>
         <div className="flex flex-1 pt-[10px]">
             <div className="border-r border-inherent w-[200px] h-full">
-                <AppMenu label="Rôles & Utilisateurs"  subItems={[
+                <AppMenu user={user}  label="Rôles & Utilisateurs"  subItems={[
                     {label:"Utilisateurs", link:"/dashboard/settings/users"},
                     {label:"Roles", link:"/dashboard/settings/roles"},
                 ]}/>
-                <AppMenu label="Applications Installées" subItems={[
+                <AppMenu user={user} label="Applications Installées" subItems={[
                     {label:"Applications", link:"/dashboard/settings/applications"},
                     {label:"Paramètres", link:"/dashboard/settings/settings"},
                 ]}/>
