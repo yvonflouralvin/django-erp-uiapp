@@ -16,10 +16,17 @@ for module_dir in "$addons_dir"/*; do
     # Vérifier si le sous-dossier ui existe
     ui_dir="$module_dir/ui"
     if [ -d "$ui_dir" ]; then
-      echo "Exécution de 'yarn install' dans $ui_dir"
+      echo "Traitement du dossier $ui_dir"
       cd "$ui_dir" || exit
+      
+      # Supprimer les fichiers yarn.lock et package-lock.json s'ils existent
+      [ -f "yarn.lock" ] && rm "yarn.lock" && echo "Fichier yarn.lock supprimé"
+      [ -f "package-lock.json" ] && rm "package-lock.json" && echo "Fichier package-lock.json supprimé"
+      
       # Exécuter la commande yarn install
+      echo "Exécution de 'yarn install' dans $ui_dir"
       yarn install
+      
       # Retourner au répertoire précédent
       cd - > /dev/null || exit
     else
