@@ -12,7 +12,7 @@ import PermissionComponent from '../ui/PermissionComponent';
 import { User } from '@/lib/shared/types';
 const manifest: AppManifest = require('/configs/manifest.json');
 
-interface DashboardProps extends PageProps{
+interface DashboardProps extends PageProps {
     children: any
     applications: TenantApplication[]
 }
@@ -23,11 +23,11 @@ const Dashboard = async (
     try {
 
         // const user: User = (await api(cookies()).get(`/auth/details/?permissions=true`)).data; 
-        var is_grant = false ;
+        var is_grant = false;
 
         return (
-            <div className='flex gap-[10px] h-screen w-screen p-[10px] bg-[rgba(0,0,0,0.03)]'>
-                <div className="h-full overflow-y-hidden w-[250px] bg-white border border-inherent rounded-[10px] flex flex-col">
+            <div className='flex gap-[10px] h-screen w-screen p-[10px] bg-white overflow-hidden'>
+                <div className="h-full overflow-y-hidden bg-[rgba(0,0,0,0.03)] w-[250px] rounded-[10px] flex flex-col">
                     <DashboardHome />
                     <div className='flex-1 overflow-y-scroll px-[20px]'>
                         <>
@@ -38,20 +38,20 @@ const Dashboard = async (
                                         try {
                                             return <>
                                                 <PermissionComponent
-                                                    user={props.user} 
+                                                    user={props.user}
                                                     is_superuser={addon_index.is_superuser}
                                                     permissions={addon_index.permissions}
                                                     children={
                                                         <>
                                                             {/* {(addon_index.menu !== undefined && Array.isArray(addon_index.menu({...props})) === false) && <AppMenu permissions={Array.isArray(addon_index.menu({...props})) === false ? addon_index.menu({...props}).permissions : undefined} user={user} subItems={Array.isArray(addon_index.menu({...props})) === false ? addon_index.menu({...props}).subItems : undefined}  key={index + 1} label={addon_index.menu({...props}).label} path={addon_index.menu({...props}).link} />} */}
-                                                            
+
                                                             {(addon_index.menu !== undefined) && <>
-                                                                {addon_index.menu({...props, user: props.user}).map((subItem, _index) => {
-                                                                    return <AppMenu is_superuser={subItem.is_superuser} permissions={subItem.permissions} user={props.user}  subItems={subItem.subItems } key={index + 1 + _index} label={subItem.label} path={subItem.link} />
+                                                                {(await addon_index.menu({ ...props, user: props.user })).map((subItem, _index) => {
+                                                                    return <AppMenu is_superuser={subItem.is_superuser} permissions={subItem.permissions} user={props.user} subItems={subItem.subItems} key={index + 1 + _index} label={subItem.label} path={subItem.link} />
                                                                 })}
                                                             </>}
 
-                                                            {addon_index.menu === undefined && <AppMenu is_superuser={addon_index.is_superuser} permissions={addon_index.permissions} user={props.user}  key={index + 1} label={addon_index.label} path={`/apps/${addon.id}`} />}
+                                                            {addon_index.menu === undefined && <AppMenu is_superuser={addon_index.is_superuser} permissions={addon_index.permissions} user={props.user} key={index + 1} label={addon_index.label} path={`/apps/${addon.id}`} />}
                                                         </>}
                                                 />
                                             </>
@@ -68,9 +68,9 @@ const Dashboard = async (
                     {
                         props.user.is_superuser === true && <BtnGoSettings />
                     }
-                    
+
                     <div className='p-[20px]'>
-                        <UserProfil {...props.user}/>
+                        <UserProfil {...props.user} />
                     </div>
                 </div>
                 <div className='flex flex-col flex-1 h-screen gap-[10px] overflow-y-scroll'>

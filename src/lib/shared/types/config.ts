@@ -17,7 +17,7 @@ export interface AppConfig {
     label: string
     page: (props:PageProps)=> PageConfig
     dashboardLayouting?: boolean
-    menu?: (props: PageProps) => Menu[]
+    menu?: (props: PageProps) => Promise<Menu[]>
     dashboardWidget?: (props: PageProps) => React.ReactNode|Promise<React.ReactNode>
     permissions?: string[]
     is_superuser?: boolean 

@@ -1,11 +1,10 @@
 import Dashboard from '@/components/dashboard/Dashboard';
 import Settings from '@/components/pages/Settings';
-import { AppConfig, PageProps } from '@/lib/shared/types/config';
+import { AppConfig } from '@/lib/shared/types/config';
 import React from 'react';
 import { TenantApplication } from '@/lib/shared/types/tenant';
 import api from '@/lib/network/api';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers'; 
 import { User } from '@/lib/shared/types';
 
 
@@ -28,11 +27,10 @@ export default async function Page(props: any) {
             }
             return pageConfig.render()
         } catch (e) {
-            return redirect("/login");
-            // console.error(e);
-            // return <div>
-            //     <p>404</p>
-            // </div>
+            console.log(e) 
+            return <div>
+                <p>404 : Module Not Found</p>
+            </div>
         }
     }
 

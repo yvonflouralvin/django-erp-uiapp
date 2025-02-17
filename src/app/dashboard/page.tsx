@@ -26,6 +26,7 @@ export default async function Page(props: any) {
                 </div>
                 {/* <TestWebSocket /> */}
             </div>
+
             {
                 applications.map(async (addon, index) => {
                     const addon_index: AppConfig = (await import(`/addons/${addon.id}/ui/`)).default;
@@ -37,6 +38,11 @@ export default async function Page(props: any) {
             }
         </Dashboard>
     } catch (e) {
+        console.log(e)
+        // return <div>
+        //     <p>Une erreur ici : </p>
+        //     <p>{JSON.stringify(e)}</p>
+        // </div>
         return redirect("/login");
         // return <div>
         //     <p>Error</p>

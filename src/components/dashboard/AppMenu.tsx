@@ -22,7 +22,7 @@ export default function AppMenu(props: AppMenuProps) {
     const [isCollapse, setIsCollapse] = useState<boolean>(isSelected);
     
     const contents = <div>
-        <div className={`duration-300 text-[14px] flex rounded items-center cursor-pointer font-regular py-[10px] px-[20px] ${(isSelected && pathname === props.path) ? "bg-primary text-primary-foreground font-bold" : "hover:bg-[rgba(0,0,0,0.07)]"}  `} onClick={() => { if (props.path !== undefined) router.push(props.path) }} >
+        <div className={`duration-300 text-[13px] flex rounded items-center cursor-pointer font-regular py-[6px] text-gray-500 font-regular px-[20px] ${(isSelected && pathname === props.path) ? "bg-primary text-primary-foreground" : "hover:bg-[rgba(0,0,0,0.07)]"}  `} onClick={() => { if (props.path !== undefined) router.push(props.path) }} >
             <p className="flex-1">{props.label}</p>
             {
                 (props.subItems !== undefined && props.subItems.length > 0) && <ChevronDown size={25}  

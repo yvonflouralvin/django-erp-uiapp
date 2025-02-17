@@ -1,0 +1,74 @@
+'use client'
+import api from '@/lib/network/api';
+import cookies from '@/lib/shared/cookies';
+import { Spinner } from '@nextui-org/react';
+import { SearchIcon } from 'lucide-react';
+import React from 'react';
+
+interface Props {
+    url: string
+    render: (e: any) => string
+    index: string
+    label: string
+    onChange?: (e: any) => any
+    defaultValue?: string
+
+}
+export default function SearchSelected(props: Props) {
+    const [isSearching, setIsSearching] = React.useState(false);
+    const [results, setResults] = React.useState<any[]>([]);
+    const [isMouseOver, setIsMouseOver] = React.useState(false);
+    const [searchKey, setSearchKey] = React.useState("")
+    const [selectedValue, setSelectedValue] = React.useState<any>()
+    const input = React.useRef<any>()
+    const handleSearch = async () => {
+        searchKey
+        if (searchKey === "" || searchKey === undefined) return;
+        setIsMouseOver(false)
+        setIsSearching(true)
+        try {
+            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}`);
+            setResults(tmps.data.results);
+            if (tmps.data.results.length > 0) { if (props.onChange) {props.onChange(tmps.data.results[0]); setSelectedValue(tmps.data.results[0])} }
+            if (tmps.data.results.length === 0) { if (props.onChange) {props.onChange(undefined); setSelectedValue(undefined)} }
+            setIsMouseOver(true)
+        } catch (e) {
+
+        }
+        setIsSearching(false)
+    }
+
+    const onKeyUp = (e: any) => {
+        if (e.key === "Enter") handleSearch();
+        if (e.target.value === "") setIsMouseOver(false);
+        setSelectedValue(e.target.value)
+    }
+
+    return <div className="w-full">
+        <p className='w-full font-light text-[12px] text-gray-500'>{props.label}</p>
+        <div className='flex w-full items-center gap-[10px] border-b border-inherent'>
+            <input ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} defaultValue={props.defaultValue} />
+            {isSearching === true ? <Spinner size='sm' /> : <>{props.defaultValue === undefined || props.defaultValue === "" ? <SearchIcon size={"12px"} /> : <></>}</>}
+        </div>
+        <>
+            {
+                isMouseOver === true && <>
+                    {
+                        results.length > 0 && <div className={`duration-300 w-full max-h-[300px] overflow-y-scroll shadow rounded ${isMouseOver === true ? `opacity-1` : `opacity-0`}`}>
+                            {
+                                results.map((el: any, index: number) => {
+                                    return <div className="duration-300 hover:bg-[rgba(0,0,0,0.02)] p-[10px] text-[13px] cursor-pointer" onClick={() => {
+                                        if (props.onChange) props.onChange(el);
+                                        setIsMouseOver(false)
+                                        setSelectedValue(el)
+                                        if(input.current) input.current.value = props.render(el)
+                                    }} key={el[props.index]}>{props.render(el)}</div>
+                                })
+                            }
+                        </div>
+                    }
+                </>
+            }
+        </>
+    </div>
+}
