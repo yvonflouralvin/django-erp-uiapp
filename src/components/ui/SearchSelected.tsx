@@ -12,7 +12,7 @@ interface Props {
     label: string
     onChange?: (e: any) => any
     defaultValue?: string
-
+    extraparams?: string
 }
 export default function SearchSelected(props: Props) {
     const [isSearching, setIsSearching] = React.useState(false);
@@ -27,7 +27,7 @@ export default function SearchSelected(props: Props) {
         setIsMouseOver(false)
         setIsSearching(true)
         try {
-            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}`);
+            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}${props.extraparams}`);
             setResults(tmps.data.results);
             if (tmps.data.results.length > 0) { if (props.onChange) {props.onChange(tmps.data.results[0]); setSelectedValue(tmps.data.results[0])} }
             if (tmps.data.results.length === 0) { if (props.onChange) {props.onChange(undefined); setSelectedValue(undefined)} }
@@ -48,7 +48,7 @@ export default function SearchSelected(props: Props) {
         <p className='w-full font-light text-[12px] text-gray-500'>{props.label}</p>
         <div className='flex w-full items-center gap-[10px] border-b border-inherent'>
             <input ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} defaultValue={props.defaultValue} />
-            {isSearching === true ? <Spinner size='sm' /> : <>{props.defaultValue === undefined || props.defaultValue === "" ? <SearchIcon size={"12px"} /> : <></>}</>}
+            {isSearching === true ? <Spinner size='sm' /> : <>{props.defaultValue === undefined || props.defaultValue === "" ? <SearchIcon size={"12px"} onClick={handleSearch} /> : <></>}</>}
         </div>
         <>
             {

@@ -10,6 +10,7 @@ import { cookies } from 'next/headers';
 import { TenantApplication } from '@/lib/shared/types/tenant';
 import PermissionComponent from '../ui/PermissionComponent';
 import { User } from '@/lib/shared/types';
+import ResponsiveSideNavWrapper from './ResponsiveSideNavWrapper';
 const manifest: AppManifest = require('/configs/manifest.json');
 
 interface DashboardProps extends PageProps {
@@ -27,7 +28,9 @@ const Dashboard = async (
 
         return (
             <div className='flex gap-[10px] h-screen w-screen p-[10px] bg-white overflow-hidden'>
-                <div className="h-full overflow-y-hidden bg-[rgba(0,0,0,0.03)] w-[250px] rounded-[10px] flex flex-col">
+
+                
+                <ResponsiveSideNavWrapper>
                     <DashboardHome />
                     <div className='flex-1 overflow-y-scroll px-[20px]'>
                         <>
@@ -72,14 +75,13 @@ const Dashboard = async (
                     <div className='p-[20px]'>
                         <UserProfil {...props.user} />
                     </div>
-                </div>
+                </ResponsiveSideNavWrapper>
                 <div className='flex flex-col flex-1 h-screen gap-[10px] overflow-y-scroll'>
                     {/* <Header /> */}
                     <div className='flex-1'>
                         {props.children}
                     </div>
                 </div>
-
             </div>
         );
     } catch (e) {

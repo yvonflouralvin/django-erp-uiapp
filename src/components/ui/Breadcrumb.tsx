@@ -6,7 +6,7 @@ interface Props {
 }
 
 export default function Breadcrumb(props: Props) {
-    return <div className='flex gap-[2px] items-center'>
+    return <div className='flex gap-[2px] items-center flex-wrap'>
         <HomeIcon size={"12px"} className='' />
         <Link href="/dashboard" className='font-light text-black text-[12px]'>Dashboard</Link>
         {

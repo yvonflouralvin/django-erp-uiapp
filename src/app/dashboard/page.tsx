@@ -31,7 +31,7 @@ export default async function Page(props: any) {
                 applications.map(async (addon, index) => {
                     const addon_index: AppConfig = (await import(`/addons/${addon.id}/ui/`)).default;
                     if (addon_index.dashboardWidget !== undefined) {
-                        return await addon_index.dashboardWidget(props);
+                        return await addon_index.dashboardWidget({...props, user: user});
                     }
                     return <></>
                 })
