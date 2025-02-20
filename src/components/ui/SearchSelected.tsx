@@ -27,7 +27,7 @@ export default function SearchSelected(props: Props) {
         setIsMouseOver(false)
         setIsSearching(true)
         try {
-            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}${props.extraparams}`);
+            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}${ props.extraparams ? props.extraparams : ""}`);
             setResults(tmps.data.results);
             if (tmps.data.results.length > 0) { if (props.onChange) {props.onChange(tmps.data.results[0]); setSelectedValue(tmps.data.results[0])} }
             if (tmps.data.results.length === 0) { if (props.onChange) {props.onChange(undefined); setSelectedValue(undefined)} }

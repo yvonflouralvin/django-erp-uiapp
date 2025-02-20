@@ -32,6 +32,7 @@
     "react-notifications": "^1.7.4",
     "react-redux": "^9.2.0",
     "react-remove-scroll": "^2.5.10",
+    "react-toastify": "^11.0.3",
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^0.9.1"

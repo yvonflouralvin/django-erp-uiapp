@@ -5,36 +5,44 @@ interface Props {
     children: React.ReactNode
 }
 export default function ResponsiveSideNavWrapper(props: Props) {
-    const [isOpen, setIsOpen] = React.useState(true)
-    React.useEffect(() => {
-        if (window.innerWidth <= 768) setIsOpen(false);
-        window.addEventListener('resize', () => {
-            if (window.innerWidth <= 768) setIsOpen(false);
-            else setIsOpen(true);
-        })
-    }, [])
+    const [isOpen, setIsOpen] = React.useState(false)
+
     return <>
         <div className={`
         duration-300 
-        md:shadow-0
         shadow-[20px]
-        md:left-[10px]
-        top-[10px] 
+        
         mb-[10px] 
-        h-full 
+        h-screen
+        w-screen 
         overflow-y-hidden 
-        bg-gray-100 
-        w-[250px] 
-        rounded-[10px] 
+         
+        
         flex 
         flex-col
+        items-start
+        justify-start
+        
+        bg-[rgba(0,0,0,0.05)]
+        backdrop-blur-sm
+
+        md:hidden
+        fixed
+        p-[10px]
+        top-[0px]
+        z-[1000000]
+        ${isOpen === true ? "left-[0px]" : "left-[-100%]"}
+ 
+
     `}>
             {props.children}
         </div>
-        {/* <div className={`
-            duration-300 fixed flex md:hidden cursor-pointer z-[+10000000]  top-[10px]  ${isOpen ? `left-[280px]` : `left-[10px]`}
-        `}>
-            <AlignLeftIcon size={"30px"} onClick={()=>setIsOpen(!isOpen)} className={`duration-300 ${isOpen === true ? `rotate-[90deg]` : `rotate-0`}`}/>
-        </div> */}
+
+        <div className={`duration-300  z-[1000001] fixed pl-[10px] md:hidden cursor-pointer top-[15px]  ${isOpen === true ? "left-[310px]" : "left-[10px]"}`}>
+            <AlignLeftIcon size={"20px"} onClick={() => {
+                console.log("Menu!!")
+                setIsOpen(!isOpen)
+            }} className={`duration-300 ${isOpen === true ? "rotate-[90deg]" : "rotate-[0deg]"}`} />
+        </div>
     </>
 }

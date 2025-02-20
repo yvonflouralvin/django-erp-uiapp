@@ -4,9 +4,10 @@ import { AppConfig } from '@/lib/shared/types/config';
 import { TenantApplication } from '@/lib/shared/types/tenant';
 import { cookies } from 'next/headers';
 import React from 'react';
-import {redirect} from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { User } from '@/lib/shared/types';
-import { Mail, Phone } from 'lucide-react'; 
+import { Mail, Phone } from 'lucide-react';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 
 export default async function Page(props: any) {
     try {
@@ -18,7 +19,10 @@ export default async function Page(props: any) {
         const user: User = (await api(cookies()).get('/auth/details/?permissions=true')).data
 
         return <Dashboard {...props} applications={applications} user={user}>
-            <div className='bg-white rounded shadow p-[20px]'>
+            <div className='mt-[5px]'>
+            <Breadcrumb links={[]} />
+            </div>
+            <div className='bg-white rounded shadow p-[5px] md:p-[20px]'>
                 <div>
                     <h1 className='font-semibold text-[18px]'>Wellcome {user.name} {user.first_name}!</h1>
                     <p className="text-gray-400 text-[14px] flex items-center gap-[12px]"> <Mail size={"14px"} /> {user.email}</p>
@@ -31,7 +35,7 @@ export default async function Page(props: any) {
                 applications.map(async (addon, index) => {
                     const addon_index: AppConfig = (await import(`/addons/${addon.id}/ui/`)).default;
                     if (addon_index.dashboardWidget !== undefined) {
-                        return await addon_index.dashboardWidget({...props, user: user});
+                        return await addon_index.dashboardWidget({ ...props, user: user });
                     }
                     return <></>
                 })
