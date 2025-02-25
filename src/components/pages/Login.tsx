@@ -32,7 +32,7 @@ const Login = () => {
     }
 
 
-    return <div className='h-screen w-screen flex'>
+    return <div className='min-h-screen w-screen flex'>
         <div className='md:w-[50%] w-[300px] hidden sm:flex bg-primary'></div>
         <div className='md:w-[50%] w-full bg-white flex flex-col justify-center items-center'>
             <div className='w-full md:w-[350px] px-[10%] md:px-[0px]'>
