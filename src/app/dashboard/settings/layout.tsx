@@ -13,7 +13,7 @@ export default async function Layout(props: LayoutProps) {
 
     const user: User = (await api(cookies()).get('/auth/details/?permissions=true')).data
 
-    return <div className="p-[20px] h-screen w-screen flex flex-col">
+    return <div className="p-[20px] h-full w-screen flex flex-col">
         <div>
             <GoHomeBtn />
             <hr />
