@@ -1,4 +1,4 @@
-
+'use client'
 import { useEffect } from 'react';
 import eventsReducer from './eventsReducer';
 import { useAppDispatch, useAppSelector } from '@/lib/store';
