@@ -6,17 +6,32 @@ interface Props {
 }
 export default function ResponsiveSideNavWrapper(props: Props) {
     const [isOpen, setIsOpen] = React.useState(false)
-
+    function ajouterPaddingPourIphone(classe: string, padding: string) {
+        // Vérifie si l'utilisateur est sur un iPhone
+        if (/iPhone/i.test(navigator.userAgent)) {
+            // Sélectionne tous les éléments ayant la classe spécifiée
+            const elements = document.querySelectorAll(`.${classe}`);
+            
+            // Ajoute un padding-bottom à chaque élément
+            elements.forEach((element: any) => {
+                element.style.paddingBottom = padding;
+            });
+        }
+    }
+    React.useEffect(()=>{
+        ajouterPaddingPourIphone("to_add_padding", "70px")
+    },[])
     return <>
         <div className={`
         duration-300 
         shadow-[20px]
         
         mb-[10px] 
-        h-screen
+        min-h-screen  h-screen
         w-screen 
         overflow-y-hidden 
-         
+        
+        to_add_padding
         
         flex 
         flex-col

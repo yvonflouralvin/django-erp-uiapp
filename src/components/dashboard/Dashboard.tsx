@@ -75,11 +75,11 @@ const Dashboard = async (
 
         return (
             <>
-                <div className='flex gap-[10px] h-screen w-screen p-[10px] bg-white overflow-hidden'>
+                <div className='flex gap-[10px] min-h-screen to_add_padding h-screen w-screen p-[10px] bg-white overflow-hidden'>
                     <div className={`duration-300 shadow-[20px] top-[10px]  mb-[10px]  h-full  overflow-y-hidden  bg-gray-100  w-[250px]  rounded-[10px]  hidden md:flex  flex-col  `}>
                         <LeftSideMenu {...props} />
                     </div>
-                    <div className='flex flex-col flex-1 h-screen gap-[10px] overflow-y-scroll'>
+                    <div className='flex flex-col flex-1 min-h-screen  to_add_padding h-screen gap-[10px] overflow-y-scroll'>
                         {/* <Header /> */}
                         <div className='flex-1'>
                             {props.children}

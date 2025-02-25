@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -73,5 +74,16 @@
 
   body {
     @apply bg-background text-foreground;
+    padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+.menu {
+  height: 100dvh; /* Pour les mobiles */
+  height: 100vh;  /* Pour les autres écrans */
 }

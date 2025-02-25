@@ -10,7 +10,7 @@ export default function Loading() {
     //         <Skeleton className="w-full h-full" />
     //     </div>
     // </div>
-    return <div className="flex w-screen h-screen items-center justify-center">
+    return <div className="flex w-screen min-h-screen to_add_padding items-center justify-center">
         <Spinner />
     </div>
 }
