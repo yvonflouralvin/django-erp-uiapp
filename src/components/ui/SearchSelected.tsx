@@ -9,28 +9,40 @@ interface Props {
     url: string
     render: (e: any) => string
     index: string
-    label: string
+    label?: string
+    placeholder?: string
     onChange?: (e: any) => any
     defaultValue?: string
-    extraparams?: string
+    extraparams?: string 
+    selectedFirstDefault?: boolean
+    enableShowSelected?: boolean
 }
 export default function SearchSelected(props: Props) {
+
     const [isSearching, setIsSearching] = React.useState(false);
     const [results, setResults] = React.useState<any[]>([]);
     const [isMouseOver, setIsMouseOver] = React.useState(false);
-    const [searchKey, setSearchKey] = React.useState("")
-    const [selectedValue, setSelectedValue] = React.useState<any>()
-    const input = React.useRef<any>()
+    const [searchKey, setSearchKey] = React.useState("");
+    const [selectedValue, setSelectedValue] = React.useState<any>();
+    const input = React.useRef<any>();
+
     const handleSearch = async () => {
         searchKey
         if (searchKey === "" || searchKey === undefined) return;
-        setIsMouseOver(false)
-        setIsSearching(true)
+        setIsMouseOver(false);
+        setIsSearching(true);
         try {
-            const tmps = await api(cookies).get(`${props.url}?search=${searchKey}${ props.extraparams ? props.extraparams : ""}`);
+            const tmps: any = await api(cookies).get(`${props.url}?search=${searchKey}${ props.extraparams ? props.extraparams : ""}`);
             setResults(tmps.data.results);
-            if (tmps.data.results.length > 0) { if (props.onChange) {props.onChange(tmps.data.results[0]); setSelectedValue(tmps.data.results[0])} }
-            if (tmps.data.results.length === 0) { if (props.onChange) {props.onChange(undefined); setSelectedValue(undefined)} }
+            if (tmps.data.results.length > 0) { 
+                if (props.onChange) {
+                    if(props.selectedFirstDefault !== false){
+                        props.onChange(tmps.data.results[0]); 
+                        setSelectedValue(tmps.data.results[0])
+                    }
+                } 
+            }
+            if (tmps.data.results.length === 0) { if (props.onChange) {props.onChange(undefined); if(props.selectedFirstDefault !== false) setSelectedValue(undefined)} }
             setIsMouseOver(true)
         } catch (e) {
 
@@ -44,10 +56,14 @@ export default function SearchSelected(props: Props) {
         setSelectedValue(e.target.value)
     }
 
+   
+
     return <div className="w-full">
-        <p className='w-full font-light text-[12px] text-gray-500'>{props.label}</p>
-        <div className='flex w-full items-center gap-[10px] border-b border-inherent'>
-            <input ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} defaultValue={props.defaultValue} />
+        {
+            props.label !== undefined && <p className='w-full font-light text-[12px] text-gray-500 px-[15px] py-[4px]'>{props.label}</p>
+        }
+        <div className='flex w-full items-center gap-[10px] border-b border-inherent px-[15px] py-[4px]'>
+            <input  placeholder={props.placeholder} ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} defaultValue={props.defaultValue} />
             {isSearching === true ? <Spinner size='sm' /> : <>{props.defaultValue === undefined || props.defaultValue === "" ? <SearchIcon size={"12px"} onClick={handleSearch} /> : <></>}</>}
         </div>
         <>
@@ -61,7 +77,8 @@ export default function SearchSelected(props: Props) {
                                         if (props.onChange) props.onChange(el);
                                         setIsMouseOver(false)
                                         setSelectedValue(el)
-                                        if(input.current) input.current.value = props.render(el)
+                                        if (input.current && props.enableShowSelected !== false) input.current.value = props.render(el)
+                                        if (input.current && props.enableShowSelected === false) input.current.value = ""
                                     }} key={el[props.index]}>{props.render(el)}</div>
                                 })
                             }
