@@ -12,7 +12,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col w-full">
         {
-          props.label !== undefined && <p className="text-[13px] text-gray-400 px-[15px] py-[4px]">{props.label}</p>
+          props.label !== undefined && <p className="text-[12px] font-light text-gray-400 px-[15px] py-[4px]">{props.label}</p>
         }
         <input
           type={type}
