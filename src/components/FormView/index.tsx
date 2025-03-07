@@ -1,0 +1,165 @@
+'use client'
+import { PageProps } from "@/lib/shared/types/config";
+import { Input } from '@/components/ui/input'
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import React from 'react'
+import { SaveIcon } from "lucide-react";
+import { Spinner } from "@nextui-org/react";
+import toastify from '@/lib/shared/toastify'
+import api from "@/lib/network/api";
+import cookies from "@/lib/shared/cookies";
+
+interface Field {
+    type: "text" | "number" | "search-select" | "row"
+    field?: Field[]
+    id: string
+    defaultValue?: (e: any) => any
+    options?: {
+
+    }
+    className?: string
+    required?: boolean
+    label?: string
+    placeholder?: string
+}
+
+interface FormViewProps extends PageProps {
+    fields: Field[]
+    title: (e: any) => string
+    postURL: string
+    putURL: string
+    deleteURL: string
+    breadcrumb: {
+        label: string
+        link?: string
+    }[]
+    defaultValue?: any
+    for: "create" | "detail"
+    tabs?: {
+        id: string
+        label: string
+        children: React.ReactNode
+    }[]
+}
+
+export default function FormView(props: FormViewProps) {
+
+    const [selectedTab, setSelectedTab] = React.useState((props.tabs !== undefined && props.tabs.length > 0) ? props.tabs[0].id : 'none')
+    const [isSaving, setIsSaving] = React.useState<boolean>(false);
+    const [values, setValues] = React.useState<any>({})
+    const [defaultValue, setDefaultValue] = React.useState<any>(props.defaultValue)
+    const [title, setTitle] = React.useState(defaultValue !== undefined ? props.title(defaultValue) : undefined)
+
+
+    const checkRequiredField = (field: Field): Field | undefined => {
+        if (field.required === true) {
+            if (values[field.id] === undefined || values[field.id] === "") {
+                return field;
+            }
+        }
+        if (field.field !== undefined) return checkRequiredFields(field.field)
+        return undefined;
+    }
+
+    const checkRequiredFields = (fields: Field[]): Field | undefined => {
+        for (let i = 0; i < fields.length; i++) {
+            const result = checkRequiredField(fields[i])
+            if (result !== undefined) return result;
+        }
+        return undefined;
+    }
+    const save = async () => {
+        if (isSaving === true) return;
+        try {
+
+            const undefined_field: Field | undefined = checkRequiredFields(props.fields);
+            if (undefined_field !== undefined) {
+                toastify(`Le champ ${undefined_field.label} ne peut pas être vide !`, { type: "warning" })
+                return;
+            }
+
+            setIsSaving(true)
+
+            if (defaultValue === undefined) {
+                const result = await api(cookies).post(props.postURL, values);
+                setDefaultValue(result.data)
+            } else {
+                const result = await api(cookies).put(`${props.putURL}${defaultValue.id}/`, values);
+                setDefaultValue(result.data)
+            }
+
+        } catch (e) {
+            console.error(e)
+        }
+        setIsSaving(false)
+    }
+
+    const renderField = (field: Field) => {
+        if (field.type === "text" || field.type === "number") return <Input defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} type={field.type} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
+        if (field.type === "row") return <div key={field.id} className={`flex items-end gap-[10px] ${field.className}`}>
+            {
+                field.field !== undefined && <>
+                    {
+                        field.field.map((fi: Field, index_1: number) => {
+                            return renderField(fi)
+                        })
+                    }
+                </>
+            }
+        </div>
+    }
+
+    React.useEffect(() => {
+        if (defaultValue !== undefined) setTitle(props.title(defaultValue))
+    }, [defaultValue])
+
+    return <>
+        <div className='flex w-full h-full flex-col bg-white rounded shadow p-[5px] md:p-[20px]'>
+            <Breadcrumb links={[
+                ...props.breadcrumb,
+                {
+                    label: (title !== undefined) ? title : `Nouveau`,
+                }
+            ]} />
+            <div>
+                <div className='border-t border-inherent mt-[15px] pt-[15px]'>
+                    <div className="flex items-start">
+                        <div className='flex flex-col flex-1'>
+                            <p className='font-semibold text-[20px] m-0'>{(defaultValue !== undefined) ? title : `Nouveau`}</p>
+                        </div>
+                        <div>
+                            <button onClick={save} className='duration-300 text-white flex items-center gap-[10px] text-[13px] cursor-pointer py-[5px] px-[15px] rounded bg-primary/60 hover:bg-primary'>
+                                {isSaving === false ? <><SaveIcon size={"13px"} color="white" /> Enregistrer</> : <Spinner size='sm' />}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div className="mt-[10px]"></div>
+                {
+                    props.fields.map((field: Field, index: number) => {
+                        return renderField(field)
+                    })
+                }
+            </div>
+
+            {
+                (props.defaultValue !== undefined && props.tabs !== undefined )&& <>
+                    <div className="flex items-center mt-[10px] border-b border-inherent w-full">
+                        {
+                            props.tabs.map((tab) => {
+                                return <p onClick={() => setSelectedTab(tab.id)} className={`duration-300 cursor-pointer ${selectedTab === tab.id ? `bg-primary text-white font-semibold` : `bg-gray-200 text-gray-600 font-regular`} text-[13px] py-[4px] px-[15px]`} key={tab.id}>{tab.label}</p>
+                            })
+                        }
+                    </div>
+                    {
+                        props.tabs.map((tab) => {
+                            return <div key={`tab-${tab.id}`} className={`duration-300 ${selectedTab === tab.id ? "opacity-1 flex flex-col" : "opacity-0 hidden"} w-full`}>
+                                {tab.children}
+                            </div>
+                        })
+                    }
+                </>
+            }
+        </div>
+    </>
+}

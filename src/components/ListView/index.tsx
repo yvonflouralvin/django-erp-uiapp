@@ -1,0 +1,30 @@
+'use client'
+
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import { PageProps } from "@/lib/shared/types/config";
+import ListViewCS from "./ListViewCS";
+
+export interface ListViewProps extends PageProps {
+    title: string
+    subtitle: (e: any[]) => string
+    url: string
+    sourceUpdateEvent?: string
+    rightOptions?: React.ReactNode
+    renderColumns: () => React.ReactNode
+    renderRow: (e: any) => React.ReactNode
+    detailsUrl?: (e: any) => string
+    breadcrumb : {
+        label: string
+        link?: string
+    }[]
+    showBreadcrumb?: boolean
+    showTitle?: boolean
+    padding?: boolean
+}
+
+export default function ListView(props: ListViewProps){
+    return <div className={`flex w-full h-full flex-col bg-white rounded shadow ${props.padding !== false ? `p-[5px] md:p-[20px]` : ``}`}>
+            { props.showBreadcrumb !== false &&  <Breadcrumb links={props.breadcrumb} /> }
+            <ListViewCS {...props}/>
+    </div>
+}
