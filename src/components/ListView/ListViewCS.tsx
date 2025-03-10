@@ -41,8 +41,9 @@ export default function ListViewCS(props: ListViewProps) {
     }
 
     const { } = useEvent((eventId, { }) => {
-        if (eventId === props.sourceUpdateEvent) load(total_pages)
-    }, [props.sourceUpdateEvent]);
+        if (eventId === props.sourceCreatedEvent) load(total_pages)
+        if (eventId === props.sourceUpdateEvent) load(1)
+    }, [props.sourceUpdateEvent, props.sourceCreatedEvent]);
 
     React.useEffect(() => {
         load(current_page);
@@ -83,11 +84,11 @@ export default function ListViewCS(props: ListViewProps) {
                         results.map((item, index) => {
                             const style = `duration-300 flex gap-[2px] text-[13px] text-gray-500 px-[20px] py-[6px] my-[3px] cursor-pointer hover:bg-[rgba(0,0,0,0.02)] border-b border-inherent`
                             if (props.detailsUrl)
-                                return <Link href={props.detailsUrl(item)} key={item.id} className={style}>
+                                return <Link onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} href={props.detailsUrl(item)} key={item.id} className={style}>
                                     {props.renderRow(item)}
                                 </Link>
                             else {
-                                return <div key={item.id} className={style}>
+                                return <div onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} key={item.id} className={style}>
                                     {props.renderRow(item)}
                                 </div>
                             }
