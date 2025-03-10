@@ -8,6 +8,7 @@ export interface ListViewProps extends PageProps {
     title: string
     subtitle: (e: any[]) => string
     url: string
+    sourceCreatedEvent?: string
     sourceUpdateEvent?: string
     rightOptions?: React.ReactNode
     renderColumns: () => React.ReactNode
@@ -20,6 +21,7 @@ export interface ListViewProps extends PageProps {
     showBreadcrumb?: boolean
     showTitle?: boolean
     padding?: boolean
+    onClickItem?: (e: any)=> any
 }
 
 export default function ListView(props: ListViewProps){

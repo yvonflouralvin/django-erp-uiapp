@@ -8,9 +8,10 @@ import { Spinner } from "@nextui-org/react";
 import toastify from '@/lib/shared/toastify'
 import api from "@/lib/network/api";
 import cookies from "@/lib/shared/cookies";
+import { Textarea } from "../ui/textarea";
 
 interface Field {
-    type: "text" | "number" | "search-select" | "row"
+    type: "text" | "number" | "search-select" | "row" | "text-area"
     field?: Field[]
     id: string
     defaultValue?: (e: any) => any
@@ -71,20 +72,24 @@ export default function FormView(props: FormViewProps) {
     const save = async () => {
         if (isSaving === true) return;
         try {
-
+            const datas = {...values} ; 
             const undefined_field: Field | undefined = checkRequiredFields(props.fields);
             if (undefined_field !== undefined) {
-                toastify(`Le champ ${undefined_field.label} ne peut pas être vide !`, { type: "warning" })
-                return;
+                if(props.defaultValue !== undefined && undefined_field.defaultValue !== undefined) {
+                    datas[undefined_field.id] = undefined_field.defaultValue(props.defaultValue)
+                }else{
+                    toastify(`Le champ ${undefined_field.label} ne peut pas être vide !`, { type: "warning" })
+                    return;
+                } 
             }
 
             setIsSaving(true)
 
             if (defaultValue === undefined) {
-                const result = await api(cookies).post(props.postURL, values);
+                const result = await api(cookies).post(props.postURL, datas);
                 setDefaultValue(result.data)
             } else {
-                const result = await api(cookies).put(`${props.putURL}${defaultValue.id}/`, values);
+                const result = await api(cookies).put(`${props.putURL}${defaultValue.id}/`, datas);
                 setDefaultValue(result.data)
             }
 
@@ -95,6 +100,7 @@ export default function FormView(props: FormViewProps) {
     }
 
     const renderField = (field: Field) => {
+        if (field.type === "text-area") return <Textarea defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
         if (field.type === "text" || field.type === "number") return <Input defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} type={field.type} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
         if (field.type === "row") return <div key={field.id} className={`flex items-end gap-[10px] ${field.className}`}>
             {
