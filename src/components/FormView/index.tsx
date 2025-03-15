@@ -3,7 +3,7 @@ import { PageProps } from "@/lib/shared/types/config";
 import { Input } from '@/components/ui/input'
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import React from 'react'
-import { SaveIcon } from "lucide-react";
+import { EditIcon, SaveIcon } from "lucide-react";
 import { Spinner } from "@nextui-org/react";
 import toastify from '@/lib/shared/toastify'
 import api from "@/lib/network/api";
@@ -45,7 +45,9 @@ interface FormViewProps extends PageProps {
 
 export default function FormView(props: FormViewProps) {
 
-    const [selectedTab, setSelectedTab] = React.useState((props.tabs !== undefined && props.tabs.length > 0) ? props.tabs[0].id : 'none')
+    const [updating, setIsUpdating] = React.useState(props.defaultValue === undefined)
+
+    const [selectedTab, setSelectedTab] = React.useState('general')
     const [isSaving, setIsSaving] = React.useState<boolean>(false);
     const [values, setValues] = React.useState<any>({})
     const [defaultValue, setDefaultValue] = React.useState<any>(props.defaultValue)
@@ -100,8 +102,8 @@ export default function FormView(props: FormViewProps) {
     }
 
     const renderField = (field: Field) => {
-        if (field.type === "text-area") return <Textarea defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
-        if (field.type === "text" || field.type === "number") return <Input defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} type={field.type} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
+        if (field.type === "text-area") return <Textarea editing={updating} defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
+        if (field.type === "text" || field.type === "number") return <Input editing={updating} defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} type={field.type} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
         if (field.type === "row") return <div key={field.id} className={`flex items-end gap-[10px] ${field.className}`}>
             {
                 field.field !== undefined && <>
@@ -134,36 +136,61 @@ export default function FormView(props: FormViewProps) {
                             <p className='font-semibold text-[20px] m-0'>{(defaultValue !== undefined) ? title : `Nouveau`}</p>
                         </div>
                         <div>
-                            <button onClick={save} className='duration-300 text-white flex items-center gap-[10px] text-[13px] cursor-pointer py-[5px] px-[15px] rounded bg-primary/60 hover:bg-primary'>
-                                {isSaving === false ? <><SaveIcon size={"13px"} color="white" /> Enregistrer</> : <Spinner size='sm' />}
+                        {
+                        selectedTab === "general" && <>
+                    {
+                        props.defaultValue !== undefined && updating === false ? <>
+                            <button onClick={()=>setIsUpdating(true)} className='duration-300 text-gray-500 flex items-center gap-[10px] text-[13px] cursor-pointer py-[5px] px-[15px]'>
+                                <EditIcon size={"13px"} color="gray" /> Modifier
                             </button>
+                        </> :  <button onClick={save} className='duration-300 text-white flex items-center gap-[10px] text-[13px] cursor-pointer py-[5px] px-[15px] rounded bg-primary/60 hover:bg-primary'>
+                            {isSaving === false ? <><SaveIcon size={"13px"} color="white" /> Enregistrer</> : <Spinner size='sm' />}
+                        </button>
+                    } 
+                    </>
+                    }
                         </div>
                     </div>
-                </div>
-                <div className="mt-[10px]"></div>
-                {
+                </div> 
+                {/* {
                     props.fields.map((field: Field, index: number) => {
                         return renderField(field)
                     })
-                }
-            </div>
+                } */}
 
             {
-                (props.defaultValue !== undefined && props.tabs !== undefined )&& <>
-                    <div className="flex items-center mt-[10px] border-b border-inherent w-full">
-                        {
-                            props.tabs.map((tab) => {
-                                return <p onClick={() => setSelectedTab(tab.id)} className={`duration-300 cursor-pointer ${selectedTab === tab.id ? `bg-primary text-white font-semibold` : `bg-gray-200 text-gray-600 font-regular`} text-[13px] py-[4px] px-[15px]`} key={tab.id}>{tab.label}</p>
-                            })
-                        }
-                    </div>
+                    (props.defaultValue !== undefined && props.tabs !== undefined) && <div className='flex flex-wrap border-b border-inherent mt-[10px] divide-x-[1px]'>
+                        <div onClick={()=>setSelectedTab("general")} className={`border duration-300 cursor-pointer px-[15px] py-[5px] ${selectedTab === "general" ? "text-white bg-primary border-primary" : "text-gray-500 bg-slate-200"}`}>
+                            <p className='text-[12px]'>Informations Générales</p>
+                        </div>
                     {
-                        props.tabs.map((tab) => {
-                            return <div key={`tab-${tab.id}`} className={`duration-300 ${selectedTab === tab.id ? "opacity-1 flex flex-col" : "opacity-0 hidden"} w-full`}>
-                                {tab.children}
-                            </div>
+                        props.tabs?.map(tab => {
+                            const content = <div key={tab.id} onClick={()=>setSelectedTab(tab.id)} className={`border duration-300 cursor-pointer px-[15px] py-[5px] ${selectedTab === tab.id ? "text-white bg-primary border-primary" : "text-gray-500 bg-slate-200"}`}>
+                            <p className='text-[12px]'>{tab.label}</p>
+                        </div>
+                            return content;
                         })
                     }
+                </div>
+            }
+
+            </div>
+             {
+                    props.fields.map((field: Field, index: number) => {
+                        return <div className={`w-full duration-300  ${selectedTab === "general" ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
+                        {renderField(field)}
+                        </div>
+                    })
+                }
+            {
+                props.tabs !== undefined && <>
+                    {
+                props.tabs.map(tab => {
+                    return <div className={`w-full duration-300  ${selectedTab === tab.id ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
+                        {tab.children}
+                    </div>
+                })
+            }
                 </>
             }
         </div>

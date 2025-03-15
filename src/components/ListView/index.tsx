@@ -11,7 +11,7 @@ export interface ListViewProps extends PageProps {
     sourceCreatedEvent?: string
     sourceUpdateEvent?: string
     rightOptions?: React.ReactNode
-    renderColumns: () => React.ReactNode
+    renderColumns?: () => React.ReactNode
     renderRow: (e: any) => React.ReactNode
     detailsUrl?: (e: any) => string
     breadcrumb : {
@@ -22,6 +22,7 @@ export interface ListViewProps extends PageProps {
     showTitle?: boolean
     padding?: boolean
     onClickItem?: (e: any)=> any
+    className?: string
 }
 
 export default function ListView(props: ListViewProps){
