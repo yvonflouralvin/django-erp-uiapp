@@ -53,7 +53,8 @@ export default function ListViewCS(props: ListViewProps) {
         console.log(results)
     }, [results])
 
-    return <div className='border-t border-inherent mt-[15px] pt-[15px] h-full'>
+    return <>
+        <div className={`border-t border-inherent mt-[15px] pt-[15px] h-full ${props.className}`}>
         {
             props.showTitle !== false && 
         
@@ -73,16 +74,17 @@ export default function ListViewCS(props: ListViewProps) {
                 {
                     isSearching === true ? <Spinner size='sm' /> : <SearchIcon size="13px" onClick={handleSearch} className="cursor-pointer" />
                 }
-
             </div>
             <div>
-                <div className="flex gap-[2px] px-[20px] py-[10px] bg-[rgba(0,0,0,0.03)] font-light  my-[3px] rounded ">
-                    {props.renderColumns()}
-                </div> 
-                <div>
+                {
+                    props.renderColumns !== undefined && <div className="flex gap-[2px] px-[20px] py-[10px] bg-[rgba(0,0,0,0.03)] font-light  my-[3px] rounded ">
+                        {props.renderColumns()}
+                    </div> 
+                }
+                <div className='flex flex-col divide-y-[1px] divide-y-slate-400'>
                     {
                         results.map((item, index) => {
-                            const style = `duration-300 flex gap-[2px] text-[13px] text-gray-500 px-[20px] py-[6px] my-[3px] cursor-pointer hover:bg-[rgba(0,0,0,0.02)] border-b border-inherent`
+                            const style = `duration-300 flex gap-[2px] text-[13px] text-gray-500 px-[20px] py-[6px] my-[3px] cursor-pointer hover:bg-[rgba(0,0,0,0.02)]`
                             if (props.detailsUrl)
                                 return <Link onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} href={props.detailsUrl(item)} key={item.id} className={style}>
                                     {props.renderRow(item)}
@@ -102,4 +104,6 @@ export default function ListViewCS(props: ListViewProps) {
         </div>
         </div>
     </div>
+    
+    </>
 }

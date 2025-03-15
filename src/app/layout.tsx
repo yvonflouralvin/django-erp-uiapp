@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <meta name="viewport" content="width=device-width, height=device-height initial-scale=1, viewport-fit=cover" />
+      <meta name="viewport" content="width=device-width, height=device-height initial-scale=1, viewport-fit=cover, maximum-scale=1" />
       <body className={inter.className}>
         <CookiesProvider>
           {/* <Provider store={store}> */}

@@ -16,15 +16,16 @@ interface Props {
     extraparams?: string 
     selectedFirstDefault?: boolean
     enableShowSelected?: boolean
+    editing?: boolean
 }
 export default function SearchSelected(props: Props) {
 
     const [isSearching, setIsSearching] = React.useState(false);
     const [results, setResults] = React.useState<any[]>([]);
     const [isMouseOver, setIsMouseOver] = React.useState(false);
-    const [searchKey, setSearchKey] = React.useState("");
+    const [searchKey, setSearchKey] = React.useState( props.defaultValue ?? "");
     const [selectedValue, setSelectedValue] = React.useState<any>();
-    const input = React.useRef<any>();
+    const input = React.useRef<any>(); 
 
     const handleSearch = async () => {
         searchKey
@@ -62,10 +63,14 @@ export default function SearchSelected(props: Props) {
         {
             props.label !== undefined && <p className='w-full font-light text-[12px] text-gray-500 px-[15px] py-[4px]'>{props.label}</p>
         }
+        {
+          props.editing === false ? <p className={`duration-300 border-0 outline-none w-full bg-transparent text-[13px] border-b border-inherent focus:border-primary px-[15px] py-[4px]`}>
+            {searchKey}
+          </p> :
         <div className='flex w-full items-center gap-[10px] border-b border-inherent px-[15px] py-[4px]'>
-            <input  placeholder={props.placeholder} ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} defaultValue={props.defaultValue} />
+            <input value={searchKey}  placeholder={props.placeholder} ref={input} onChange={(e: any) => setSearchKey(e.target.value)} className="outline-none border-0 text-[13px] flex-1" id="search-input" onKeyUp={onKeyUp} />
             {isSearching === true ? <Spinner size='sm' /> : <>{props.defaultValue === undefined || props.defaultValue === "" ? <SearchIcon size={"12px"} onClick={handleSearch} /> : <></>}</>}
-        </div>
+        </div> }
         <>
             {
                 isMouseOver === true && <>
@@ -77,8 +82,8 @@ export default function SearchSelected(props: Props) {
                                         if (props.onChange) props.onChange(el);
                                         setIsMouseOver(false)
                                         setSelectedValue(el)
-                                        if (input.current && props.enableShowSelected !== false) input.current.value = props.render(el)
-                                        if (input.current && props.enableShowSelected === false) input.current.value = ""
+                                        if (input.current && props.enableShowSelected !== false) {  input.current.value = props.render(el); setSearchKey(props.render(el)) } 
+                                        if (input.current && props.enableShowSelected === false) { input.current.value = "" ; setSearchKey(props.render(el)) } 
                                     }} key={el[props.index]}>{props.render(el)}</div>
                                 })
                             }
