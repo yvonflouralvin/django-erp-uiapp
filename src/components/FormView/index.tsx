@@ -160,13 +160,13 @@ export default function FormView(props: FormViewProps) {
 
             {
                     (props.defaultValue !== undefined && props.tabs !== undefined) && <div className='flex flex-wrap border-b border-inherent mt-[10px] divide-x-[1px]'>
-                        <div onClick={()=>setSelectedTab("general")} className={`border duration-300 cursor-pointer px-[15px] py-[5px] ${selectedTab === "general" ? "text-white bg-primary border-primary" : "text-gray-500 bg-slate-200"}`}>
-                            <p className='text-[12px]'>Informations Générales</p>
+                        <div onClick={()=>setSelectedTab("general")} className={`duration-300 cursor-pointer px-[15px] py-[5px] border-b-[3px] ${selectedTab === "general" ? "font-bold  border-b-primary text-primary text-[13px]" : "text-gray-500  text-[12px] font-normal border-transparent"}`}>
+                            <p className=''>Informations Générales</p>
                         </div>
                     {
                         props.tabs?.map(tab => {
-                            const content = <div key={tab.id} onClick={()=>setSelectedTab(tab.id)} className={`border duration-300 cursor-pointer px-[15px] py-[5px] ${selectedTab === tab.id ? "text-white bg-primary border-primary" : "text-gray-500 bg-slate-200"}`}>
-                            <p className='text-[12px]'>{tab.label}</p>
+                            const content = <div key={tab.id} onClick={()=>setSelectedTab(tab.id)} className={`duration-300 cursor-pointer px-[15px] py-[5px] border-b-[3px] ${selectedTab === tab.id ? "font-bold  border-b-primary text-primary text-[13px]" : "text-gray-500  text-[12px] font-normal border-transparent"}`}>
+                            <p className=''>{tab.label}</p>
                         </div>
                             return content;
                         })
@@ -177,7 +177,7 @@ export default function FormView(props: FormViewProps) {
             </div>
              {
                     props.fields.map((field: Field, index: number) => {
-                        return <div className={`w-full duration-300  ${selectedTab === "general" ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
+                        return <div key={index+1} className={`w-full duration-300  ${selectedTab === "general" ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
                         {renderField(field)}
                         </div>
                     })
