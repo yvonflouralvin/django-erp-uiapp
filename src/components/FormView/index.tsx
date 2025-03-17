@@ -228,7 +228,7 @@ export default function FormView(props: FormViewProps) {
                 props.tabs !== undefined && <>
                     {
                 props.tabs.map(tab => {
-                    return <div className={`w-full duration-300  ${selectedTab === tab.id ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
+                    return <div key={tab.id} className={`w-full duration-300  ${selectedTab === tab.id ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
                         {tab.children}
                     </div>
                 })
