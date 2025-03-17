@@ -1,12 +1,13 @@
 'use client'
 import React from 'react';
-import { Pagination, Spinner } from '@nextui-org/react'
-import { SearchIcon } from 'lucide-react';
+import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Pagination, Spinner } from '@nextui-org/react'
+import { PlusIcon, SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/network/api';
 import cookies from '@/lib/shared/cookies';
 import useEvent from '@/lib/hooks/useEvent';
 import { ListViewProps } from '.';
+import FormView from '../FormView';
 
 
 export default function ListViewCS(props: ListViewProps) {
@@ -17,6 +18,7 @@ export default function ListViewCS(props: ListViewProps) {
     const [current_page, setCurrent_page] = React.useState(1);
     const [isSearching, setIsSearching] = React.useState(false);
     const [subtitle, setSubtitle] = React.useState<string>(``)
+    const [isPopupOpen, setIsPopupOpen] = React.useState<undefined | "create" | "details">(undefined)
 
 
 
@@ -64,6 +66,14 @@ export default function ListViewCS(props: ListViewProps) {
                 <p className='text-gray-500 font-light m-0 text-[13px]'>{subtitle}</p>
             </div>
             <div className="flex gap-[5px] items-center">
+                {
+                    props.createLink !== undefined && <>
+                        <Link href={`${props.createLink}`} className='duration-300 flex items-center gap-[2px] text-[13px] text-white font-bold cursor-pointer rounded py-[5px] px-[15px] bg-primary/80 hover:bg-primary'>
+                            <PlusIcon size={"12px"} color='white' />
+                            <p>Nouveau</p>
+                        </Link> 
+                    </>
+                }
                 {props.rightOptions}
             </div>
         </div>
@@ -104,6 +114,24 @@ export default function ListViewCS(props: ListViewProps) {
         </div>
         </div>
     </div>
-    
+    {/* Modal if is allowed  */}
+    {/* <Modal isOpen={isPopupOpen !== undefined} onClose={()=>setIsPopupOpen(undefined)}>
+        <ModalContent>
+            <ModalHeader><p>
+                {isPopupOpen === "create" ? `Nouveau` : ``}
+                {isPopupOpen === "details" ? `Détails` : ``}
+            </p></ModalHeader>
+            <ModalBody>
+                
+            </ModalBody>
+            <ModalFooter>
+                <div className='flex justify-end gap-[10px]'>
+                    <div className='flex gap-[10px]'>
+                        <p className='cursor-pointer text-gray-600 text-[13px]' onClick={()=>setIsPopupOpen(undefined)}>Annnuler</p>
+                    </div>
+                </div>
+            </ModalFooter>
+        </ModalContent>
+    </Modal> */}
     </>
 }

@@ -9,22 +9,22 @@ import toastify from '@/lib/shared/toastify'
 import api from "@/lib/network/api";
 import cookies from "@/lib/shared/cookies";
 import { Textarea } from "../ui/textarea";
+import SearchSelected from "../ui/SearchSelected";
 
 interface Field {
     type: "text" | "number" | "search-select" | "row" | "text-area"
     field?: Field[]
     id: string
     defaultValue?: (e: any) => any
-    options?: {
-
-    }
+    options?: any
     className?: string
     required?: boolean
     label?: string
     placeholder?: string
+    onSetValue?: (e: any) => any
 }
 
-interface FormViewProps extends PageProps {
+export interface FormViewProps extends PageProps {
     fields: Field[]
     title: (e: any) => string
     postURL: string
@@ -101,9 +101,35 @@ export default function FormView(props: FormViewProps) {
         setIsSaving(false)
     }
 
+    const onChangeValue = ()=>{
+
+    }
     const renderField = (field: Field) => {
-        if (field.type === "text-area") return <Textarea editing={updating} defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
-        if (field.type === "text" || field.type === "number") return <Input editing={updating} defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} onChange={(e) => setValues({ ...values, [field.id]: e.target.value })} className={field.className} key={field.id} type={field.type} required={field.required} label={field.label} placeholder={field.placeholder ? field.placeholder : ""} />
+        if (field.type === "text-area") return <Textarea 
+            editing={updating} 
+            defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} 
+            onChange={(e) => {
+                if (field.onSetValue !== undefined) setValues({ ...values, [field.id]: field.onSetValue(e) })
+                else setValues({ ...values, [field.id]: e.target.value })
+            }} 
+            className={field.className} 
+            key={field.id} 
+            required={field.required} 
+            label={field.label} 
+            placeholder={field.placeholder ? field.placeholder : ""} />
+        if (field.type === "text" || field.type === "number") return <Input 
+            editing={updating} 
+            defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} 
+            onChange={(e) => {
+                if (field.onSetValue !== undefined) setValues({ ...values, [field.id]: field.onSetValue(e) })
+                else setValues({ ...values, [field.id]: e.target.value })
+            }} 
+            className={field.className} 
+            key={field.id} 
+            type={field.type} 
+            required={field.required} 
+            label={field.label} 
+            placeholder={field.placeholder ? field.placeholder : ""} />
         if (field.type === "row") return <div key={field.id} className={`flex items-end gap-[10px] ${field.className}`}>
             {
                 field.field !== undefined && <>
@@ -115,6 +141,22 @@ export default function FormView(props: FormViewProps) {
                 </>
             }
         </div>
+        if(field.type === "search-select") return <SearchSelected 
+            editing={updating} 
+            defaultValue={(defaultValue !== undefined && field.defaultValue !== undefined) ? field.defaultValue(defaultValue) : undefined} 
+            onChange={(e) => {
+                if (field.onSetValue !== undefined) setValues({ ...values, [field.id]: field.onSetValue(e) })
+                else setValues({ ...values, [field.id]: e.target.value })
+            }} 
+            url={field.options !== undefined ? field.options?.url : ""}
+            index={field.options !== undefined ?  field.options?.id : ""}
+            render={field.options !== undefined ? field.options?.render : (e: any)=> JSON.stringify(e)}
+            label={field.label}
+            placeholder={field.placeholder}
+            selectedFirstDefault={field.options !== undefined ? field.options.selectedFirstDefault : undefined}
+            extraparams={field.options !== undefined ? field.options.extraparams : undefined}
+            enableShowSelected={field.options !== undefined ? field.options.enableShowSelected : undefined}
+            />
     }
 
     React.useEffect(() => {
@@ -186,7 +228,7 @@ export default function FormView(props: FormViewProps) {
                 props.tabs !== undefined && <>
                     {
                 props.tabs.map(tab => {
-                    return <div className={`w-full duration-300  ${selectedTab === tab.id ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
+                    return <div key={tab.id} className={`w-full duration-300  ${selectedTab === tab.id ? "opacity-1 block h-auto" : "hidden opacity-0 h-0"}`}>
                         {tab.children}
                     </div>
                 })
