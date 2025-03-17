@@ -3,6 +3,7 @@
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { PageProps } from "@/lib/shared/types/config";
 import ListViewCS from "./ListViewCS";
+import { FormViewProps } from "../FormView";
 
 export interface ListViewProps extends PageProps {
     title: string
@@ -23,6 +24,9 @@ export interface ListViewProps extends PageProps {
     padding?: boolean
     onClickItem?: (e: any)=> any
     className?: string
+    form?: FormViewProps
+    allowCreateInPopup?: boolean
+    createLink?: string
 }
 
 export default function ListView(props: ListViewProps){
