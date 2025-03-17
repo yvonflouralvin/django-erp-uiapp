@@ -27,6 +27,7 @@ interface Field {
 export interface FormViewProps extends PageProps {
     fields: Field[]
     title: (e: any) => string
+    getURL?: string
     postURL: string
     putURL: string
     deleteURL: string
@@ -52,11 +53,26 @@ export default function FormView(props: FormViewProps) {
     const [values, setValues] = React.useState<any>({})
     const [defaultValue, setDefaultValue] = React.useState<any>(props.defaultValue)
     const [title, setTitle] = React.useState(defaultValue !== undefined ? props.title(defaultValue) : undefined)
+    const datas_ref = React.useRef<any>({})
 
+    React.useEffect(()=>{ datas_ref.current = values;}, [values, updating])
 
     const checkRequiredField = (field: Field): Field | undefined => {
         if (field.required === true) {
-            if (values[field.id] === undefined || values[field.id] === "") {
+            if (datas_ref.current[field.id] === undefined || datas_ref.current[field.id] === "") {
+                if (props.defaultValue !== undefined && (
+                    field.type === "number" ||
+                    field.type === "text" ||
+                    field.type === "text-area"
+                ) && field.defaultValue !== undefined) {
+                    datas_ref.current[field.id] = field.defaultValue(props.defaultValue);
+                    return undefined;
+                }else if (props.defaultValue !== undefined && (
+                    field.type === "search-select"
+                ) && field.options.defaultValue !== undefined) {
+                    datas_ref.current[field.id] = field.options.defaultValue(props.defaultValue)
+                    return undefined;
+                }
                 return field;
             }
         }
@@ -72,18 +88,18 @@ export default function FormView(props: FormViewProps) {
         return undefined;
     }
     const save = async () => {
+        datas_ref.current = values
+        console.log(datas_ref.current)
         if (isSaving === true) return;
         try {
-            const datas = {...values} ; 
+            
             const undefined_field: Field | undefined = checkRequiredFields(props.fields);
             if (undefined_field !== undefined) {
-                if(props.defaultValue !== undefined && undefined_field.defaultValue !== undefined) {
-                    datas[undefined_field.id] = undefined_field.defaultValue(props.defaultValue)
-                }else{
-                    toastify(`Le champ ${undefined_field.label} ne peut pas être vide !`, { type: "warning" })
-                    return;
-                } 
+                toastify(`Le champ ${undefined_field.label} ne peut pas être vide !`, { type: "warning" })
+                return; 
             }
+
+            const datas = {...datas_ref.current} ; 
 
             setIsSaving(true)
 
