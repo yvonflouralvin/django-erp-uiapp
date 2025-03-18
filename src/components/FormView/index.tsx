@@ -36,7 +36,7 @@ export interface FormViewProps extends PageProps {
         link?: string
     }[]
     defaultValue?: any
-    for: "create" | "detail"
+    // for: "create" | "detail"
     tabs?: {
         id: string
         label: string
