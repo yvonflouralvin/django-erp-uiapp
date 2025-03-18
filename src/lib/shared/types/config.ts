@@ -15,7 +15,7 @@ export interface AppConfig {
     showInMainMenu: boolean
     icon?: string
     label: string
-    page: (props:PageProps)=> PageConfig
+    page: (props:PageProps)=> Promise<PageConfig>
     dashboardLayouting?: boolean
     menu?: (props: PageProps) => Promise<Menu[]>
     dashboardWidget?: (props: PageProps) => Promise<React.ReactNode|any[]|any>

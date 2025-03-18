@@ -20,12 +20,12 @@ export default async function Page(props: any) {
 
             const addon_index: AppConfig = (await import(`/addons/${props.params.app[1]}/ui/`)).default;
             const pageConfig = addon_index.page({ ...props, user: user });
-            if (pageConfig.dashboardLayouting !== false) {
+            if ((await pageConfig).dashboardLayouting !== false) {
                 return <Dashboard {...props} user={user} applications={applications}>
-                    {pageConfig.render()}
+                    {(await pageConfig).render()}
                 </Dashboard>
             }
-            return pageConfig.render()
+            return (await pageConfig).render()
         } catch (e) {
             console.log(e) 
             return <div>
