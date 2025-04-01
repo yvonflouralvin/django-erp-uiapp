@@ -11,12 +11,12 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 
 export default async function Page(props: any) {
     try {
-        const applications: TenantApplication[] = (await api(cookies()).post("/graphql/tenant_application/get", {
+        const applications: TenantApplication[] = (await api(await cookies()).post("/graphql/tenant_application/get", {
             condition: "statut = %s",
             params: [true]
         })).data.datas;
 
-        const user: User = (await api(cookies()).get('/auth/details/?permissions=true')).data
+        const user: User = (await api(await cookies()).get('/auth/details/?permissions=true')).data
 
         return <Dashboard {...props} applications={applications} user={user}>
             <div className='mt-[5px]'>

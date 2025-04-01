@@ -8,6 +8,7 @@ import cookies from '@/lib/shared/cookies';
 import useEvent from '@/lib/hooks/useEvent';
 import { ListViewProps } from '.';
 import FormView from '../FormView';
+import SaaSLoadingLogo from '../ui/SaaSLoadingLogo';
 
 
 export default function ListViewCS(props: ListViewProps) {
@@ -19,10 +20,11 @@ export default function ListViewCS(props: ListViewProps) {
     const [isSearching, setIsSearching] = React.useState(false);
     const [subtitle, setSubtitle] = React.useState<string>(``)
     const [isPopupOpen, setIsPopupOpen] = React.useState<undefined | "create" | "details">(undefined)
-
+    const [isLoading, setIsLoading] = React.useState(false)
 
 
     const load = async (page: number, search?: string) => {
+        setIsLoading(true)
         const url = `${props.url}?page=${page}${search !== undefined ? `&search=${search}` : ""}`
         try {
             const tmp = await api(cookies).get(url);
@@ -33,6 +35,7 @@ export default function ListViewCS(props: ListViewProps) {
         } catch (e) {
 
         }
+        setIsLoading(false)
     }
 
     const handleSearch = async () => {
@@ -91,22 +94,28 @@ export default function ListViewCS(props: ListViewProps) {
                         {props.renderColumns()}
                     </div> 
                 }
-                <div className='flex flex-col divide-y-[1px] divide-y-slate-400'>
-                    {
-                        results.map((item, index) => {
-                            const style = `duration-300 flex gap-[2px] text-[13px] text-gray-500 px-[20px] py-[6px] my-[3px] cursor-pointer hover:bg-[rgba(0,0,0,0.02)]`
-                            if (props.detailsUrl)
-                                return <Link onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} href={props.detailsUrl(item)} key={item.id} className={style}>
-                                    {props.renderRow(item)}
-                                </Link>
-                            else {
-                                return <div onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} key={item.id} className={style}>
-                                    {props.renderRow(item)}
-                                </div>
+                {
+                    isLoading === true ? <div className='flex w-[100px] h-[100px] items-center justify-center'>
+                    <Spinner />
+                    </div> : <>
+                        <div className='flex flex-col divide-y-[1px] divide-y-slate-400'>
+                            {
+                                results.map((item, index) => {
+                                    const style = `duration-300 flex gap-[2px] text-[13px] text-gray-500 px-[20px] py-[6px] my-[3px] cursor-pointer hover:bg-[rgba(0,0,0,0.02)]`
+                                    if (props.detailsUrl)
+                                        return <Link onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} href={props.detailsUrl(item)} key={item.id} className={style}>
+                                            {props.renderRow(item)}
+                                        </Link>
+                                    else {
+                                        return <div onClick={()=>{if (props.onClickItem)props.onClickItem(item)}} key={item.id} className={style}>
+                                            {props.renderRow(item)}
+                                        </div>
+                                    }
+                                })
                             }
-                        })
-                    }
-                </div>
+                        </div>
+                </>
+                }
             </div>
             <div className="mt-[10px]">
                 {(total_pages > 1) && <Pagination total={total_pages} page={current_page} onChange={setCurrent_page} />}

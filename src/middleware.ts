@@ -19,6 +19,6 @@ export async function middleware(request: NextRequest) {
 export const config = {
     matcher: [
         '/apps/:path*',
-        '/dashboard/:path*',
+        '/dashboard/:path*'
     ],
   }
