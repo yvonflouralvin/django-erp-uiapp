@@ -6,7 +6,7 @@ import Link from 'next/link';
 import api from '@/lib/network/api';
 import cookies from '@/lib/shared/cookies';
 import useEvent from '@/lib/hooks/useEvent';
-import { ListViewProps } from '.';
+import { ListViewLoadData, ListViewProps } from '.';
 import FormView from '../FormView';
 import SaaSLoadingLogo from '../ui/SaaSLoadingLogo';
 
@@ -27,11 +27,12 @@ export default function ListViewCS(props: ListViewProps) {
         setIsLoading(true)
         const url = `${props.url}?page=${page}${search !== undefined ? `&search=${search}` : ""}`
         try {
-            const tmp = await api(cookies).get(url);
-            setResults(tmp.data.results);
-            setCount(tmp.data.count);
-            setTotal_pages(tmp.data.total_pages)
-            setSubtitle(props.subtitle(tmp.data.results))
+            const tmp: ListViewLoadData = (await api(cookies).get(url)).data;
+            setResults(tmp.results);
+            setCount(tmp.count);
+            setTotal_pages(tmp.total_pages)
+            setSubtitle(props.subtitle(tmp.results))
+            if(props.onLoaded)props.onLoaded(tmp)
         } catch (e) {
 
         }
