@@ -14,7 +14,7 @@ export default function SaaSLoadingLogo(){
             width={100} 
             height={100} 
             src={part_3} 
-            className="absolute top-[30px] left-0 rounded-md  animate-bounce-slow" 
+            className="absolute top-[30px] left-0 rounded-md animate-bounce-slow" 
           />
           <Image 
             alt="Logo Part-2" 

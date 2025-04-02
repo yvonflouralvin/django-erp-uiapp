@@ -5,6 +5,11 @@ import { PageProps } from "@/lib/shared/types/config";
 import ListViewCS from "./ListViewCS";
 import { FormViewProps } from "../FormView";
 
+export interface ListViewLoadData {
+    results: any[]
+    count: number
+    total_pages: number
+}
 export interface ListViewProps extends PageProps {
     title: string
     subtitle: (e: any[]) => string
@@ -27,6 +32,7 @@ export interface ListViewProps extends PageProps {
     form?: FormViewProps
     allowCreateInPopup?: boolean
     createLink?: string
+    onLoaded?: (data: ListViewLoadData)=> any
 }
 
 export default function ListView(props: ListViewProps){
