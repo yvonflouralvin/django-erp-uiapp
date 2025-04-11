@@ -4,8 +4,8 @@ import useEvent from '../useEvent'
 
 
 interface Props {
-    onTrigger : () => Promise<string>
-    callback: (payload: any)=> any
+    onTrigger : (e: any) => Promise<string|undefined>
+    callback: <T>(payload: {jobId: string, payload: T})=> any
 }
 
 export default function useJob(props: Props){ 
@@ -24,13 +24,13 @@ export default function useJob(props: Props){
         }
     })
 
-    const handleTrigger = async ()=>{
+    const handleTrigger = async (e: any)=>{
         setIsRunning(true)
         try{
-            const _jobID = await props.onTrigger();
+            const _jobID = await props.onTrigger(e);
             jobID.current = _jobID;
-        }catch(e){
-
+        }catch(e1){
+            console.log(e1)
         }
         setIsRunning(false)
     }
