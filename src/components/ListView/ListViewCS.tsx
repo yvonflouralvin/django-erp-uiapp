@@ -1,15 +1,12 @@
 'use client'
 import React from 'react';
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Pagination, Spinner } from '@nextui-org/react'
+import { Pagination, Spinner } from '@nextui-org/react'
 import { PlusIcon, SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 import api from '@/lib/network/api';
 import cookies from '@/lib/shared/cookies';
 import useEvent from '@/lib/hooks/useEvent';
-import { ListViewLoadData, ListViewProps } from '.';
-import FormView from '../FormView';
-import SaaSLoadingLogo from '../ui/SaaSLoadingLogo';
-
+import { ListViewLoadData, ListViewProps } from '.'; 
 
 export default function ListViewCS(props: ListViewProps) {
 
@@ -18,8 +15,7 @@ export default function ListViewCS(props: ListViewProps) {
     const [results, setResults] = React.useState<any[]>([]);
     const [current_page, setCurrent_page] = React.useState(1);
     const [isSearching, setIsSearching] = React.useState(false);
-    const [subtitle, setSubtitle] = React.useState<string>(``)
-    const [isPopupOpen, setIsPopupOpen] = React.useState<undefined | "create" | "details">(undefined)
+    const [subtitle, setSubtitle] = React.useState<string>(``) 
     const [isLoading, setIsLoading] = React.useState(false)
 
 
@@ -60,7 +56,7 @@ export default function ListViewCS(props: ListViewProps) {
     }, [results])
 
     return <>
-        <div className={`border-t border-inherent mt-[15px] pt-[15px] h-full ${props.className}`}>
+        <div className={`border-t border-inherent mt-[15px] ${props.padding === false ? `pt-[0px]`: `pt-[15px]`}  h-full ${props.className}`}>
         {
             props.showTitle !== false && 
         
@@ -82,7 +78,7 @@ export default function ListViewCS(props: ListViewProps) {
             </div>
         </div>
         }
-        <div className="mt-[10px]"> <div>
+        <div className="mt-[0px]"> <div>
             <div className="flex items-center w-full bg-[rgba(0,0,0,0.03)]  px-[20px] py-[10px] rounded mb-[10px]">
                 <input id="search-input" onKeyUp={e => { if (e.key === "Enter") handleSearch() }} placeholder='Search' className='outline-none border-0 text-[13px] bg-transparent text-gray-500 flex-1' />
                 {
@@ -124,24 +120,5 @@ export default function ListViewCS(props: ListViewProps) {
         </div>
         </div>
     </div>
-    {/* Modal if is allowed  */}
-    {/* <Modal isOpen={isPopupOpen !== undefined} onClose={()=>setIsPopupOpen(undefined)}>
-        <ModalContent>
-            <ModalHeader><p>
-                {isPopupOpen === "create" ? `Nouveau` : ``}
-                {isPopupOpen === "details" ? `Détails` : ``}
-            </p></ModalHeader>
-            <ModalBody>
-                
-            </ModalBody>
-            <ModalFooter>
-                <div className='flex justify-end gap-[10px]'>
-                    <div className='flex gap-[10px]'>
-                        <p className='cursor-pointer text-gray-600 text-[13px]' onClick={()=>setIsPopupOpen(undefined)}>Annnuler</p>
-                    </div>
-                </div>
-            </ModalFooter>
-        </ModalContent>
-    </Modal> */}
     </>
 }
