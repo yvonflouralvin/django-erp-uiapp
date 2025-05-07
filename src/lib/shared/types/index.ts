@@ -30,3 +30,15 @@ export type User  = {
     permissions: string[]
     phone: string
 }
+
+
+export const  AnonymeUser: User = { email:"", first_name:"", id:0, is_staff:false, is_superuser:false, last_name:"", name:"", permissions: [], phone:"", username:"" }
+
+export type FormViewModel = {
+    id: string
+    description : string
+    controller: string
+    ui: string
+    addon: string
+    dashboardLayouting: boolean
+}

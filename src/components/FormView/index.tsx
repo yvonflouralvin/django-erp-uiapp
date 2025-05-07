@@ -44,7 +44,7 @@ export interface FormViewProps extends PageProps {
     }[]
 }
 
-export default function FormView(props: FormViewProps) {
+export default function  FormView(props: FormViewProps) {
 
     const [updating, setIsUpdating] = React.useState(props.defaultValue === undefined)
 
@@ -52,7 +52,7 @@ export default function FormView(props: FormViewProps) {
     const [isSaving, setIsSaving] = React.useState<boolean>(false);
     const [values, setValues] = React.useState<any>({})
     const [defaultValue, setDefaultValue] = React.useState<any>(props.defaultValue)
-    const [title, setTitle] = React.useState(defaultValue !== undefined ? props.title(defaultValue) : undefined)
+    const [title, setTitle] = React.useState<string|undefined>(undefined)
     const datas_ref = React.useRef<any>({})
 
     React.useEffect(()=>{ datas_ref.current = values;}, [values, updating])
@@ -87,6 +87,7 @@ export default function FormView(props: FormViewProps) {
         }
         return undefined;
     }
+
     const save = async () => {
         datas_ref.current = values
         console.log(datas_ref.current)
@@ -175,9 +176,9 @@ export default function FormView(props: FormViewProps) {
             />
     }
 
-    React.useEffect(() => {
-        if (defaultValue !== undefined) setTitle(props.title(defaultValue))
-    }, [defaultValue])
+    // React.useEffect(() => {
+    //     if (defaultValue !== undefined) setTitle(props.title(defaultValue))
+    // }, [defaultValue])
 
     return <>
         <div className='flex w-full h-full flex-col bg-white rounded shadow p-[5px] md:p-[20px]'>
