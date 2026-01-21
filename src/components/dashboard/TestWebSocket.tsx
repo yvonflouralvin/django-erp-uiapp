@@ -5,6 +5,7 @@ export default function TestWebSocket() {
     const [socket, setSocket] = React.useState<WebSocket | undefined>(undefined);
     // var socket: WebSocket | undefined = undefined;
     React.useEffect(() => {
+       try{
         if (socket === undefined) {
             const _socket = new WebSocket('wss://isp.saas.cd/ws/user/');
             // Connection opened
@@ -29,6 +30,9 @@ export default function TestWebSocket() {
                 console.error('WebSocket error:', error);
             };
         }
+       }catch(e){
+
+       }
     }, [socket])
 
     const handleSendMessage = () => {

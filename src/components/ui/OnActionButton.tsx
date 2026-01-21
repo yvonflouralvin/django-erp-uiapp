@@ -5,12 +5,17 @@ import React from 'react';
 
 
 interface Props { 
-    message: string 
+    message: string | React.ReactNode
     color: string
     icon?: React.ReactNode
     onAction: ()=> Promise<any>
-    btnTitle: string
+    btnTitle?: string
     popupTitle: string
+    renderActionButton?: ()=> React.ReactNode
+    open?: boolean
+    onClose?: ()=> any
+    successMessage?: string
+    errorMessage?: string
 }
 export default function OnActionButton(props: Props) {
     const [isOpen, setIsOpen] = React.useState(false);
@@ -20,26 +25,31 @@ export default function OnActionButton(props: Props) {
         setIsConfirming(true);
         try {
             await props.onAction();
-            toastify("Action réussie !", { type: "success" }) 
+            toastify(props.successMessage || "Action réussie !", { type: "success" }) 
             setIsOpen(false)
+            props.onClose?.()
         } catch (e) {
-            toastify("Action échouée !", { type: "warning" }) 
+            toastify(props.errorMessage || "Action échouée !", { type: "warning" }) 
         }
         setIsConfirming(false)
     }
     return <>
-        <div>
-            <button onClick={() => setIsOpen(true)} className={`text-[13px] flex gap-[7px] items-center py-[4px] px-[15px] text-white ${props.color} rounded duration-300`}>{props.icon} {props.btnTitle}</button>
-        </div>
-        <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        {
+            props.renderActionButton ? props.renderActionButton() : <>
+                {
+                    props.btnTitle && <button onClick={() => setIsOpen(true)} className={`text-[13px] flex gap-[7px] items-center py-[4px] px-[15px] text-white ${props.color} rounded duration-300`}>{props.icon} {props.btnTitle}</button>
+                }
+            </>
+        } 
+        <Modal isOpen={props.open !== undefined ? props.open : isOpen} onClose={props.onClose !== undefined ? props.onClose : () => setIsOpen(false)}>
             <ModalContent>
                 <ModalHeader>{props.popupTitle}</ModalHeader>
                 <ModalBody>
-                    <p>{props.message}</p>
+                    <div>{props.message}</div>
                     <div className='flex w-full items-center justify-end'>
                         {
                             isConfirming === false ?
-                                <button onClick={handleConfirm} className={`text-[13px] flex gap-[7px] items-center py-[4px] px-[15px] text-white ${props.color} rounded duration-300`}>{props.icon} Supprimer</button>
+                                <button onClick={handleConfirm} className={`text-[13px] flex gap-[7px] items-center py-[4px] px-[15px] text-white ${props.color} rounded duration-300`}>{props.icon} Continuer</button>
                                 : <Spinner size='sm' color='danger' />
                         }
                     </div>

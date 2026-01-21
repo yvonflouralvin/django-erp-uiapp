@@ -16,7 +16,10 @@ export default async function Page(props: any) {
             params: [true]
         })).data.datas;
 
+        console.log("Result of Get Application =>> ", applications)
+
         const user: User = (await api(await cookies()).get('/auth/details/?permissions=true')).data
+        console.log("Result User Details =>>", user)
 
         return <Dashboard {...props} applications={applications} user={user}>
             <div className='mt-[5px]'>
@@ -43,11 +46,11 @@ export default async function Page(props: any) {
         </Dashboard>
     } catch (e) {
         console.log(e)
-        // return <div>
-        //     <p>Une erreur ici : </p>
-        //     <p>{JSON.stringify(e)}</p>
-        // </div>
-        return redirect("/login");
+        return <div>
+            <p>Une erreur ici : </p>
+            <p>{JSON.stringify(e)}</p>
+        </div>
+        //return redirect("/login");
         // return <div>
         //     <p>Error</p>
         // </div>

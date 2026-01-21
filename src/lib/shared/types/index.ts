@@ -1,6 +1,5 @@
 
 
-
 export interface AuthentificationTokens {
     access: string
     refresh: string
