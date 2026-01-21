@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import authentificationMiddleware from './lib/middleware/authentification/middleware' 
-import { AppManifest } from './lib/shared/types/config';
-
+import authentificationMiddleware from './lib/middleware/authentification/middleware'  
 
 // This function can be marked `async` if using `await` inside
 export async function middleware(request: NextRequest) { 
