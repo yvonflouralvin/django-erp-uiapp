@@ -25,7 +25,7 @@ const api = (cookies: CookieProvider | ReadonlyRequestCookies | RequestCookies) 
     var baseHost = '';
     const hostname = cookies.get('hostname');
     if (hostname) {
-        baseHost = `https://${hostname.value}`;
+        baseHost = `https://api${hostname.value}`;
     }
 
     // console.log("BaseHost : ", baseHost);

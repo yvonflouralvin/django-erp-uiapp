@@ -1,6 +1,5 @@
 import React from "react"
-import { User } from "."
-
+import { User } from "." 
 export interface Menu {
     label: string
     link?: string
@@ -37,6 +36,7 @@ export interface PageProps {
         app: string[]
     },
     user: User
+    employee?: any
 }
 
 export interface PageConfig {
