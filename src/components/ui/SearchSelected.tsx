@@ -17,6 +17,7 @@ interface Props {
     selectedFirstDefault?: boolean
     enableShowSelected?: boolean
     editing?: boolean
+    processResult?: (e: any) => any[]
 }
 export default function SearchSelected(props: Props) {
 
@@ -34,12 +35,14 @@ export default function SearchSelected(props: Props) {
         setIsSearching(true);
         try {
             const tmps: any = await api(cookies).get(`${props.url}?search=${searchKey}${ props.extraparams ? props.extraparams : ""}`);
-            setResults(tmps.data.results);
-            if (tmps.data.results.length > 0) { 
+            const results = props.processResult ? props.processResult(tmps.data) : tmps.data.results;
+            console.log('results', results)
+            setResults(results);
+            if (results.length > 0) { 
                 if (props.onChange) {
                     if(props.selectedFirstDefault !== false){
-                        props.onChange(tmps.data.results[0]); 
-                        setSelectedValue(tmps.data.results[0])
+                        props.onChange(results[0]); 
+                        setSelectedValue(results[0])
                     }
                 } 
             }

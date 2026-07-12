@@ -19,6 +19,7 @@ interface DashboardProps extends PageProps {
 }
 
 const LeftSideMenu = (props: DashboardProps) => {
+    console.log(props.user)
     return <>
         <DashboardHome />
         <div className='flex-1 overflow-y-scroll px-[20px]'>
