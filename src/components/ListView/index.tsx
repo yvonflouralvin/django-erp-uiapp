@@ -33,6 +33,14 @@ export interface ListViewProps extends PageProps {
     allowCreateInPopup?: boolean
     createLink?: string
     onLoaded?: (data: ListViewLoadData)=> any
+    /**
+     * Paramètres de requête additionnels (filtres) ajoutés à l'URL de la liste.
+     * Les entrées vides (undefined, null, "") sont ignorées. Un changement de
+     * `filters` recharge la liste en repartant de la page 1.
+     */
+    filters?: Record<string, any>
+    /** Appelé avec le terme recherché, pour que le parent puisse le réutiliser (exports…). */
+    onSearch?: (search: string)=> any
 }
 
 export default function ListView(props: ListViewProps){

@@ -14,14 +14,28 @@ export default function ListViewCS(props: ListViewProps) {
     const [count, setCount] = React.useState(0);
     const [results, setResults] = React.useState<any[]>([]);
     const [current_page, setCurrent_page] = React.useState(1);
-    const [isSearching, setIsSearching] = React.useState(false);
     const [subtitle, setSubtitle] = React.useState<string>(``) 
     const [isLoading, setIsLoading] = React.useState(false)
+    const [searchVersion, setSearchVersion] = React.useState(0)
 
+    // Terme recherché conservé dans une ref : il doit être réappliqué lors d'un
+    // changement de page ou de filtre, sans provoquer de rechargement en double.
+    const searchRef = React.useRef<string | undefined>(undefined)
+    const filtersKey = JSON.stringify(props.filters ?? {})
 
-    const load = async (page: number, search?: string) => {
+    const buildUrl = (page: number) => {
+        const query = new URLSearchParams()
+        query.set("page", `${page}`)
+        if (searchRef.current) query.set("search", searchRef.current)
+        Object.entries(props.filters ?? {}).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && `${value}` !== "") query.set(key, `${value}`)
+        })
+        return `${props.url}${props.url.includes("?") ? "&" : "?"}${query.toString()}`
+    }
+
+    const load = async (page: number) => {
         setIsLoading(true)
-        const url = `${props.url}?page=${page}${search !== undefined ? `&search=${search}` : ""}`
+        const url = buildUrl(page)
         try {
             const tmp: ListViewLoadData = (await api(cookies).get(url)).data;
             setResults(tmp.results);
@@ -37,9 +51,9 @@ export default function ListViewCS(props: ListViewProps) {
 
     const handleSearch = async () => {
         const input_value: any = document.getElementById("search-input")
-        setIsSearching(true)
-        await load(1, input_value.value)
-        setIsSearching(false)
+        searchRef.current = input_value?.value ?? ""
+        if (props.onSearch) props.onSearch(searchRef.current ?? "")
+        setSearchVersion(v => v + 1)
     }
 
     const { } = useEvent((eventId, { }) => {
@@ -47,9 +61,20 @@ export default function ListViewCS(props: ListViewProps) {
         if (eventId === props.sourceUpdateEvent) load(1)
     }, [props.sourceUpdateEvent, props.sourceCreatedEvent]);
 
+    // Un changement de filtre ou de recherche renvoie sur la première page ;
+    // le rechargement n'est déclenché qu'une seule fois (pas de requête en double).
+    const reloadKey = React.useRef(`${filtersKey}|0`)
     React.useEffect(() => {
+        const key = `${filtersKey}|${searchVersion}`
+        if (key !== reloadKey.current) {
+            reloadKey.current = key
+            if (current_page !== 1) {
+                setCurrent_page(1)
+                return
+            }
+        }
         load(current_page);
-    }, [current_page])
+    }, [current_page, filtersKey, searchVersion])
 
     React.useEffect(() => {
         console.log(results)
@@ -82,7 +107,7 @@ export default function ListViewCS(props: ListViewProps) {
             <div className="flex items-center w-full bg-[rgba(0,0,0,0.03)]  px-[20px] py-[10px] rounded mb-[10px]">
                 <input id="search-input" onKeyUp={e => { if (e.key === "Enter") handleSearch() }} placeholder='Search' className='outline-none border-0 text-[13px] bg-transparent text-gray-500 flex-1' />
                 {
-                    isSearching === true ? <Spinner size='sm' /> : <SearchIcon size="13px" onClick={handleSearch} className="cursor-pointer" />
+                    isLoading === true ? <Spinner size='sm' /> : <SearchIcon size="13px" onClick={handleSearch} className="cursor-pointer" />
                 }
             </div>
             <div>
